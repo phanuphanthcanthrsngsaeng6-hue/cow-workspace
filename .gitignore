@@ -22,6 +22,7 @@ logs/
 *.log
 *.pid
 *.db
+# index.db มีความลับที่สแกนเจอ → ห้ามขึ้น
 *.db-wal
 *.db-shm
 guests/
