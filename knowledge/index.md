@@ -9,6 +9,7 @@
 ## guides
 - [Free Cloud 2026 — คู่มือรวมของฟรีจริง](guides/free-cloud-tiers-2026.md) — Compute/PaaS/DB/Storage/LLM ฟรี + กับดักที่ต้องระวัง (Oracle, Cloudflare, Fly.io)
 - [GCP e2-micro — สมัคร + ตั้งค่าเป็นฐานใหม่](guides/gcp-free-e2-micro-setup.md) — กับดัก IPv4 $3.65/ด. + disk Standard + swap 1GB RAM + bootstrap script
+- [GitHub private repo เป็น backup + วิธี restore](guides/github-private-repo-backup-restore.md) — repo cow-workspace, 3 ชั้นตรวจก่อน push + กับดัก clone (`cow` มีอยู่แล้ว / npm ที่ $HOME / คนละ workspace)
 
 ## analysis
 - [หาฐานใหม่แทนแซนด์บ็อกซ์เดิม](analysis/replace-sandbox-base.md) — วิเคราะห์ข้อจำกัดฐานเดิม (ไม่มี root/glibc 2.31) + เทียบ Oracle/Contabo/Hetzner/Netcup/RackNerd

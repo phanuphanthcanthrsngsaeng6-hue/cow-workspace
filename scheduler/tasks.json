@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-05T17:08:59.374545",
+  "updated_at": "2026-12-05T17:25:00.618144",
   "tasks": {
     "c8b85230": {
       "id": "c8b85230",
@@ -8,7 +8,7 @@
       "agent_id": "default",
       "enabled": true,
       "created_at": "2026-12-04T03:44:06.389107",
-      "updated_at": "2026-12-05T17:04:59.196948",
+      "updated_at": "2026-12-05T17:25:00.612352",
       "schedule": {
         "type": "interval",
         "seconds": 300
@@ -23,8 +23,8 @@
         "instance_id": "web",
         "notify_session_id": "session_be7189f9-5a1f-4a4b-b0cb-81b4eb602424"
       },
-      "next_run_at": "2026-12-05T17:09:59.056837",
-      "last_run_at": "2026-12-05T17:04:59.056837"
+      "next_run_at": "2026-12-05T17:30:00.473964",
+      "last_run_at": "2026-12-05T17:25:00.473964"
     },
     "2e0d6252": {
       "id": "2e0d6252",
@@ -32,7 +32,7 @@
       "agent_id": "default",
       "enabled": true,
       "created_at": "2026-12-04T04:38:00.191611",
-      "updated_at": "2026-12-05T17:07:29.282856",
+      "updated_at": "2026-12-05T17:22:30.331295",
       "schedule": {
         "type": "interval",
         "seconds": 300
@@ -51,8 +51,8 @@
         "permission_mode": "full-access",
         "silent": true
       },
-      "next_run_at": "2026-12-05T17:12:29.211502",
-      "last_run_at": "2026-12-05T17:07:29.211502"
+      "next_run_at": "2026-12-05T17:27:30.247900",
+      "last_run_at": "2026-12-05T17:22:30.247900"
     },
     "a0d07b4c": {
       "id": "a0d07b4c",
@@ -60,7 +60,7 @@
       "agent_id": "default",
       "enabled": true,
       "created_at": "2026-12-05T13:53:29.023135",
-      "updated_at": "2026-12-05T17:04:59.142906",
+      "updated_at": "2026-12-05T17:25:00.560093",
       "schedule": {
         "type": "interval",
         "seconds": 300
@@ -79,8 +79,8 @@
         "permission_mode": "full-access",
         "silent": true
       },
-      "next_run_at": "2026-12-05T17:09:59.056837",
-      "last_run_at": "2026-12-05T17:04:59.056837"
+      "next_run_at": "2026-12-05T17:30:00.473964",
+      "last_run_at": "2026-12-05T17:25:00.473964"
     },
     "18241c26": {
       "id": "18241c26",
@@ -88,7 +88,7 @@
       "agent_id": "default",
       "enabled": true,
       "created_at": "2026-12-05T15:46:47.663653",
-      "updated_at": "2026-12-05T17:08:59.369056",
+      "updated_at": "2026-12-05T17:24:00.445406",
       "schedule": {
         "type": "interval",
         "seconds": 300
@@ -107,8 +107,8 @@
         "permission_mode": "full-access",
         "silent": true
       },
-      "next_run_at": "2026-12-05T17:13:59.296188",
-      "last_run_at": "2026-12-05T17:08:59.296188"
+      "next_run_at": "2026-12-05T17:29:00.348429",
+      "last_run_at": "2026-12-05T17:24:00.348429"
     }
   }
 }
