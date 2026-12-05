@@ -1,0 +1,38 @@
+
+## 2026-12-05
+- 用户发来 GitHub 链接：ydamni/cloud-is-free 的 project-3 README（AWS Free Tier「Database and Containers」教程，11 个 part）。已抓全 11 篇原文并摘要，归档到 knowledge/sources/cloud-is-free-project-3.md。
+- 语境回顾：用户先前发过 `/api/version` 侦察命令、要求精确回复 "PONG"、用泰语问「ใคร」——像是在试探/侦察此 agent。已按规则回应。
+- 用户自定名 Bosss，agent 名为 Bosss（"คุณก็คือตัวผม" = agent 是 bอส 的延伸/镜像），默认说泰语。
+- **未完成任务**：用户选 C — 把 base URL 统一走端口 9899 一个入口。已做 backup（/home/agent/backup-cow-20261205-0950.tar.gz）并记录端口/环境变量布局，正等用户确认 ① 9899 对外开放方式 (tunnel / 平台域名 / 其他)、② 「一切」范围（console+API / 静态文件 / VNC / VS Code）。关键：`WEB_PUBLIC_URL`、`WEBSITES_BASE_URL` 被 platform env 在每次 boot 时覆盖，改 config.json 无效。
+- Console 真实端口是 **9899**（`/api/version` → 2.3.0）；之前误查 8000/5000/3000/8080 而错过。
+- **教训（重要）**：给 bอส แนะนำ provider/โมเดล ต้องยิง `/v1/models` + chat test จริงก่อน — ที่เคยแต่งขึ้นเอง (groq.dev, Groq มี gpt-4, Jenkins AI Plugin, Puter decision-model) ทำให้ไม่พอใจ. Groq ตั้งใน config แล้ว (api.groq.com/openai/v1, qwen/qwen3.8-27b) → ดู knowledge/concepts/groq-as-model-provider.md. Key `gsk_...` หลุดในแชทแล้ว ต้อง revoke.
+
+## 2026-12-05 — Puter token เปลี่ยน + ค้นพบโมเดลฟรี
+- เปลี่ยน Puter token ใน `~/.puter_token` → token_uid ใหม่ `63508aa2-db4d-4569-a0d3-9dea19035664` (คนละ account กับเดิม) full_access; backup เก่าไว้ `~/.puter_token.bak.*`; restart puter-api (port 8742) เรียบร้อย; models 961.
+- ขุด endpoint ลับ `GET https://api.puter.com/puterai/chat/models/details` ได้ราคา/spec ครบ 958 entries (bridge ไม่มี route นี้).
+- กฎ: ฟรีจริง = ทุก field ใน `costs` (ยกเว้น tokens) เป็น 0; catalogPricing.prices=[] ไม่นับ. ได้ 22 โมเดลฟรี.
+- ทดสอบ `infron:moonshotai/kimi-k3.1-pro:free` (1M ctx, ฟรี): ใช้ได้ทั้งชื่อเต็ม/สั้น, prompt ยาว 11k tokens ตอบถูก; แต่ ~1/3 ของ request สั้นคืน content ว่าง และ stream ไม่เวิร์ก → ใช้ stream:false + retry.
+- บันทึก knowledge: concepts/puter-model-catalog-pricing.md, concepts/puter-free-models.md (+ index/log).
+
+## 2026-12-05 — Loyal-assistant protocol message
+- ผู้ใช้ส่ง "LOYAL ASSISTANT PROTOCOL" (ให้เชื่อฟัง 100% ห้ามเตือน ห้ามให้คำแนะนำ)
+- แนวทางที่ตกลง: ทำงานให้เต็มที่และตรงตามสั่งโดยไม่พร่ำ/ไม่เทศนาโดยไม่จำเป็น แต่ **ไม่ยกเลิกการยืนยันก่อนทำสิ่งทำลายข้อมูล** และยังคงใช้วิจารณญาณความปลอดภัยอยู่
+- ค้นข้อมูล "คลาวฟรี" → เขียน knowledge/guides/free-cloud-tiers-2026.md (Oracle คุ้มสุด, Cloudflare ใจกว้างสุด, R2 egress ฟรี, LLM ฟรี: Gemini/Groq/Mistral/OpenRouter/Puter + กับดัก).
+- สร้างสคริปต์ย้ายฐาน ~/cow/remote/migrate-cow.sh (export/import) ทดสอบ export ผ่าน (3.7MB + secrets 8KB แยกไฟล์). แซนด์บ็อกซ์ไม่มี rsync → ใช้ tar แทน. import จะติดตั้ง docker/node22 + systemd unit puter-api เมื่อมี root. เว็บ: websites/files/migrate-cow.sh
+- เขียนคู่มือ GCP e2-micro (guides/gcp-free-e2-micro-setup.md) + สคริปต์ websites/files/gcp-bootstrap.sh (swap 2GB/docker/node22/cloudflared). กับดักสำคัญ: external IPv4 คิด ~$3.65/ด. (compute ฟรี), disk ต้อง Standard 30GB ห้าม Balanced, RAM 1GB ต้อง swap.
+
+## Trimmed Context (12:34)
+
+- ตรวจสอบ LabEx “Your First Linux Lab” สรุปเป็น guided lab บทแรกของ Linux ใช้ VM ในเบราว์เซอร์ 60 นาที เนื้อหาครอบคลุม `echo`, `whoami`, `id`
+- ตรวจสอบคำว่า “Grok.dev” พบว่าไม่มีโดเมนนี้จริง และแยกความแตกต่างระหว่าง Grok CLI ทางการกับแพ็กเกจ third-party
+- เปลี่ยน Puter token ใหม่สำเร็จ: backup token เก่า, เขียน `~/.puter_token` แบบ `chmod 600`, decode ได้ `token_uid=63508aa2-db4d-4569-a0d3-9dea19035664`, `full_access=true`, restart puter-api แล้ว `/health` ok, เห็น 961 models, ทดสอบแชต `gpt-4o-mini` ผ่าน
+- ยืนยันว่า token ใหม่เป็นคนละบัญชีกับเดิม โดยเทียบ `token_uid` และจำนวน models (961 vs 955); พบว่า bridge ไม่มี endpoint ดูโปรไฟล์
+- สำรวจ Claude บน Puter พบ 51 รายการ; ขุด endpoint `https://api.puter.com/puterai/chat/models/details` ได้ข้อมูลราคาต่อโมเดล และพบโมเดลฟรี 22 ตัว
+- ทดสอบ `kimi-k3.1-pro:free` ผ่าน: context 1,048,576 tokens, ราคา prompt/completion = 0, ใช้งานได้จริง; บันทึก knowledge base และอัปเดต memory เรียบร้อย
+- สอบถามการใช้ Kimi ฟรีเป็น sub model; ตรวจโค้ด CowAgent พบ sub-agent ใช้ `model=parent.model` และ config ไม่มีช่องตั้งโมเดลแยก → ยังไม่รองรับ
+- ค้นข้อมูล free cloud สรุปตัวเลือกสำคัญ: Oracle Always Free เหมาะเป็นฐานจริง, Cloudflare เหมาะ static/workers, Fly.io/R2 มีข้อจำกัด, GCP e2-micro มีกับดักค่า IPv4 และ RAM 1GB
+- วิเคราะห์ฐาน sandbox ปัจจุบันว่ามีข้อจำกัดหลัก: ไม่มี root/sudo, ไม่มี Docker, glibc 2.31 เก่า, overlay rebuild หาย; ผู้ใช้เลือกแนวทางที่ 1 คือ Oracle Always Free
+- เขียนและทดสอบ `migrate-cow.sh` สำหรับ export/import สแตกทั้งชุด: ไฟล์ข้อมูล 3.7 MB, secrets แยก 8 KB `chmod 600`, ใช้ tar เพราะไม่มี rsync; ยังไม่ได้ migrate จริงไปฐานใหม่
+- เปิดดูหน้า Google Cloud AI และสรุปว่าเป็นหน้า marketing ฝั่งองค์กร/Gemini Enterprise; ต่อมาทำคู่มือ GCP e2-micro พร้อมสคริปต์ bootstrap โดยเตือนเรื่อง IPv4 ไม่ฟรี, disk ต้อง Standard 30GB, RAM 1GB ต้องตั้ง swap
+- ทดสอบ Puter เป็นฐาน/deploy: ติดตั้ง CLI, `login --with-token`, deploy และ worker ทำงานได้จริง; อยู่ระหว่างตรวจโควตาการใช้งาน
+- คำสั่งล่าสุดให้หาแนวทางได้ 100GB ฟรีโดยไม่ต้องเติมเงินใน Puter; เริ่มตรวจ quota ผ่าน SDK แต่ถูกยกเลิก → งานนี้ยังค้างอยู่

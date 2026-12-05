@@ -1,0 +1,47 @@
+name: cow-shell
+on:
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: 'shell command to run'
+        required: true
+        default: 'echo hello from github runner; uname -a'
+      req_id:
+        description: 'request id (unique)'
+        required: true
+        default: 'manual'
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run command
+        shell: bash
+        run: |
+          set +e
+          out=$(bash -c "${{ inputs.cmd }}" 2>&1)
+          rc=$?
+          mkdir -p out
+          {
+            echo "rc=$rc"
+            echo "req_id=${{ inputs.req_id }}"
+            echo "runner=$(hostname)"
+            echo "time=$(date -u +%FT%TZ)"
+            echo "cmd=${{ inputs.cmd }}"
+            echo "---- output ----"
+            printf '%s\n' "$out"
+          } > "out/${{ inputs.req_id }}.txt"
+          echo "wrote out/${{ inputs.req_id }}.txt (rc=$rc)"
+      - name: Push result
+        shell: bash
+        run: |
+          git config user.name  "cow-bot"
+          git config user.email "cow-bot@users.noreply.github.com"
+          git add -A out || true
+          git commit -m "result: ${{ inputs.req_id }}" || true
+          git push || true

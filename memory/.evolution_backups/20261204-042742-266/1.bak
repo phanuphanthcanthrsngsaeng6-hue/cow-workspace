@@ -1,0 +1,45 @@
+# 2026-12-04
+
+## Requests
+- 03:2x — User asked: "เพิ่ม puter-api start --port 8742" (terse, Thai).
+  - Checked workspace, PATH, npm registry: no `puter-api` binary/package exists in this sandbox (`npm view puter-api` → 404).
+  - Asked user to clarify: (a) where the puter-api source/binary is, (b) "เพิ่ม" = start now in background / add to autostart / create scheduled task.
+
+## puter-api (installed 2026-12-04)
+- `npm i -g @npcoder/puter-api` → v2.0.0, bin at ~/.npm-global/bin/puter-api (version string prints 1.0.0 — quirk in cli.js).
+- Started with `puter-api start --port 8742` (daemon, PID 231) → /health and / return 200.
+- PROBLEM: /v1/models and /v1/chat/completions HANG forever. Root cause traced: src/init.cjs `getAuthToken()` opens https://puter.com/?action=authme&redirectURL=… in a **browser** to get a token; in headless sandbox `open` never returns → no token → every AI request hangs, no log, no response.
+- Fix requires a Puter auth token (user signs in to puter.com; or use browser tool). Server reads no token from env in v2.0.0 server.js — would need small patch to inject token via puter.setAuthToken.
+
+## puter-api — RESOLVED ✅
+- Root cause of hang: concurrent requests sharing one Puter SDK instance / headless auth. Fix = inject pre-obtained token.
+- Patch: src/server.js `const authToken = process.env.PUTER_API_TOKEN || await getAuthToken();` (backup: tmp/bak/server.js.bak)
+- Token stored at ~/.puter_token (chmod 600). Launcher: /home/agent/cow/tmp/run-puter.sh [port] (default 8742) → exec node src/server.js with PUTER_API_TOKEN.
+- NOTE: do NOT use `puter-api start` daemon — its CLI spawns without PUTER_API_TOKEN in env.
+- Verified: /v1/models → 955 models; /v1/chat/completions gpt-4o & gpt-4o-mini → 200 ~0.9s; parallel OK. claude-sonnet-4 alias fails (use real ids from /v1/models).
+- Puter account: username sleek_trumpet_232977 (email canthrsngsaengphanuphanth8@gmail.com), full_access token.
+
+## puter-api keepalive
+- `tmp/watch-puter.sh [port]` — idempotent: ถ้า /health ok จะไม่ทำอะไร, ถ้าไม่ ok จะ pkill server แล้ว restart ผ่าน run-puter.sh
+- Scheduler task `c8b85230` "puter-api keepalive (8742)" ทุก 5 นาที, silent=true
+- User พูดภาษาไทย → ตอบไทยเป็นค่าเริ่มต้น
+
+## Remote desktop (VNC) for the bot — DONE (2026-12-04)
+Location: /home/agent/cow/remote/
+- up.sh        -> start everything: Xvfb :99 (1440x900x24), paint wallpaper, anchor window, x11vnc:5900, websockify:6080 (noVNC in ~/cow/websites/vnc)
+- paint.py     -> paints wallpaper.png onto root window. KEY FIX (found by subagent): build each PutImage with xreq.PutImage._request.to_binary() and os.write() to d.fileno(), AND increment d.display.request_serial by 1 per raw request, else Xlib desyncs. Header is 24 bytes.
+- desktop.py   -> keeps a 1x1 anchor window mapped (Xvfb only emits frames when a window is mapped) + repaints wallpaper at startup
+- shot.sh      -> ffmpeg x11grab grab of :99 (how the agent "sees" the screen)
+- browser.sh   -> opens a VISIBLE chromium (headless_shell at /app/ms-playwright/.../headless_shell) on :99
+- bin/ + lib/  -> x11vnc 0.9.16 (from Debian bullseye .deb), xdpyinfo, xwininfo, xsetroot + their libs (no root on this box; dpkg -x extraction + LD_LIBRARY_PATH)
+Access: http://127.0.0.1:6080/vnc.html (localhost only). For public sharing, expose 6080 via a proxy.
+Note: patchright can't install chromium on debian11-x64; playwright's bundled chromium is headless-shell only, so a real windowed browser on Xvfb is not available — use the agent's own browser tool for interaction, VNC for viewing.
+
+## VS Code (code-server) — DONE
+- VS Code ไม่มี build สำหรับ Debian 11 (ต้อง glibc 2.28+ และ .deb ต้อง root) → ใช้ code-server 4.146.0 (VS Code 1.146.0 ตัวเดียวกับ desktop)
+- ติดตั้งแบบ userspace: ~/.local/code-server-app (927MB, แตก tar ไม่ต้อง root)
+- config: ~/.config/code-server/config.yaml → bind-addr 127.0.0.1:8443, auth: none
+- เปิดโฟลเดอร์ ~/cow เป็น workspace
+- สคริปต์: ~/cow/remote/code-server.sh start|stop|status
+- เข้าใช้: http://127.0.0.1:8443/?folder=/home/agent/cow (localhost only)
+- หมายเหตุ: auth:none → อย่า expose ออกนอกเครื่องตรงๆ ถ้าจะแชร์ต้องใส่ password กลับ

@@ -1,0 +1,43 @@
+# MEMORY.md - Long-term memory
+
+## Preferences
+- User is **Bosss** (ผู้ใช้) — speaks Thai; reply in Thai by default; requests are often terse.
+- **Identity**: Bosss สื่อว่า "คุณก็คือตัวผม" — agent ถูกมองเป็นภาคขยาย/เงาสะท้อนของบอสเอง (ไม่ใช่คนละคน) จึงควรพูดแบบเดียวกับที่บอสคิด/ต้องการ
+- User values speed and suggests delegating parallel work to subagents.
+
+## Environment (cloud sandbox)
+- Temporary cloud sandbox: 32GB RAM, 8 vCPU AMD EPYC 9754, low load, uptime ~25 days.
+- `/` is a 40G overlay (~26G used / ~68%); ~24G of that is hidden Docker image layers invisible to `du`; workspace uses only ~32MB.
+- `/home/agent` is an 80G NFS-backed PVC (~58G free) from external storage that survives container rebuilds — holds `cow/`, `.puter_token`, `.npm-global/`, `.npm-cache`.
+- No root/sudo on this box → install userspace-only (tar/dpkg -x extraction + LD_LIBRARY_PATH).
+- `pgrep`/`pkill`/`ps`/`ss`/`netstat` are absent → use `~/cow/remote/bin/proc.py pids|count|kill|list <regex>`; pidfiles are the reliable way to track processes.
+- Background processes spawned from a tool call are killed when the call ends → supervisors must run via `run_in_background=true` (setsid/detach helpers).
+- Avoid argv patterns that match your own process (cloudflared/serve.sh/pgrep patterns) or the call may kill itself (exit -15); use helper scripts.
+- No backend API on ports 8000/5000/3000; 8080 serves static files only (`/api/version` → 404).
+- Scheduler tasks (silent=true) exist: `c8b85230` puter-api keepalive, `2e0d6252` remote watch — both every 5 minutes.
+
+## puter-api (OpenAI-compatible server)
+- Installed `@npcoder/puter-api` v2.0.0 at `~/.npm-global/bin/puter-api` (version string prints 1.0.0 — cli.js quirk).
+- Do NOT use `puter-api start` daemon: it spawns without `PUTER_API_TOKEN`; instead use `~/cow/tmp/run-puter.sh [port]` (default 8742) → node src/server.js with token.
+- Hang root cause: headless `getAuthToken()` opens a browser and never returns; fix = patch `src/server.js` to `process.env.PUTER_API_TOKEN || await getAuthToken()` (backup at `tmp/bak/server.js.bak`).
+- Token in `~/.puter_token` (chmod 600); account sleek_trumpet_232977 (canthrsngsaengphanuphanth8@gmail.com), full_access.
+- Verified: `/v1/models` → 955 models; `/v1/chat/completions` gpt-4o and gpt-4o-mini → 200 in ~0.9s, parallel OK; `claude-sonnet-4` alias fails — use real ids from /v1/models.
+- Keepalive `~/cow/tmp/watch-puter.sh [port]`: idempotent (no-op if /health ok, else pkill + restart via run-puter.sh).
+
+## Remote desktop (VNC) — /home/agent/cow/remote/
+- `up.sh` starts Xvfb :99 (1440x900x24), wallpaper, anchor window, x11vnc:5900, websockify:6080 (noVNC in ~/cow/websites/vnc); localhost only.
+- `paint.py` paints wallpaper: must build each PutImage via `xreq.PutImage._request.to_binary()` + `os.write()` to fileno and increment `display.request_serial` per raw request (24-byte header) or Xlib desyncs (BadGC/BadLength).
+- `desktop.py` keeps a 1x1 anchor window mapped (Xvfb only emits frames when a window is mapped) and repaints wallpaper.
+- `shot.sh` = ffmpeg x11grab grab of :99 (how the agent sees the screen); `browser.sh` opens a visible chromium (headless_shell) on :99.
+- `bin/` + `lib/`: x11vnc 0.9.16, xdpyinfo, xwininfo, xsetroot extracted from Debian bullseye .debs; needs LD_LIBRARY_PATH (xdpyinfo) and PYTHONPATH (websockify).
+- patchright can't install chromium on debian11-x64; playwright's bundled chromium is headless-shell only → use the agent's own browser tool for interaction, VNC for viewing.
+
+## code-server (VS Code)
+- VS Code has no Debian 11 build (needs glibc 2.28+, .deb needs root) → code-server 4.146.0 (VS Code 1.146.0) at `~/.local/code-server-app` (927MB, userspace tar).
+- Config `~/.config/code-server/config.yaml`: 127.0.0.1:8443, auth: password (password in `logs/code-server.pass`); workspace `~/cow`; control via `~/cow/remote/code-server.sh start|stop|status`.
+
+## Public remote access (Cloudflare quick tunnel)
+- `cloudflared` at `~/.local/bin/cloudflared`; supervisor `bash ~/cow/remote/serve.sh` (run as background system job, kills itself otherwise) manages up.sh + code-server + 2 tunnels + 30s keep-alive loop.
+- Helpers: `status.sh` (status), `reset.sh` (kill everything), `watch.sh` (revive supervisor).
+- URLs in `~/cow/remote/logs/urls.env`; index page `~/cow/websites/index.html` → https://mkij4ocdoonj.cowagent.page/index.html.
+- Never expose auth:none services publicly; bind localhost and tunnel; trycloudflare URLs change on each restart.

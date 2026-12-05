@@ -1,0 +1,33 @@
+{
+    "providers": {
+        "claudeAPI": {
+            "overrides": [
+                {
+                    "name": "gemini-4-hydrogen-low",
+                    "capabilities": [
+                        "text"
+                    ]
+                },
+                {
+                    "name": "gemini-4-hydrogen-medium",
+                    "capabilities": [
+                        "text"
+                    ]
+                },
+                {
+                    "name": "gemini-4-hydrogen-high",
+                    "capabilities": [
+                        "text"
+                    ]
+                },
+                {
+                    "name": "gemini-4-hydrogen-xhigh",
+                    "capabilities": [
+                        "text"
+                    ]
+                }
+            ],
+            "hidden": []
+        }
+    }
+}

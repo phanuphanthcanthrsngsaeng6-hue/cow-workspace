@@ -1,0 +1,4 @@
+
+## 2026-12-05
+- 用户发来 GitHub 链接：ydamni/cloud-is-free 的 project-3 README（AWS Free Tier「Database and Containers」教程，11 个 part）。已抓全 11 篇原文并摘要，归档到 knowledge/sources/cloud-is-free-project-3.md。
+- 语境回顾：用户先前发过 `/api/version` 侦察命令、要求精确回复 "PONG"、用泰语问「ใคร」——像是在试探/侦察此 agent。已按规则回应。

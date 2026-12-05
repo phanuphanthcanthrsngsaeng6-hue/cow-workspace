@@ -1,0 +1,11 @@
+{
+    "agents": [
+        {
+            "id": "default",
+            "name": "XZeLe%",
+            "enabled": true,
+            "avatar": "image"
+        }
+    ],
+    "default_agent_id": "default"
+}

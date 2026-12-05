@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-05T17:02:28.943494",
+  "tasks": {
+    "c8b85230": {
+      "id": "c8b85230",
+      "name": "puter-api keepalive (8742)",
+      "agent_id": "default",
+      "enabled": true,
+      "created_at": "2026-12-04T03:44:06.389107",
+      "updated_at": "2026-12-05T16:59:58.808103",
+      "schedule": {
+        "type": "interval",
+        "seconds": 300
+      },
+      "action": {
+        "type": "send_message",
+        "content": "ตรวจสุขภาพ puter-api พอร์ต 8742: ถ้า /health ไม่ตอบ ok ให้รัน `sh ~/cow/tmp/watch-puter.sh 8742` แล้วรายงานสั้นๆ ว่าได้รีสตาร์ทหรือไม่ (ถ้าปกติดีไม่ต้องแจ้ง)",
+        "receiver": "session_be7189f9-5a1f-4a4b-b0cb-81b4eb602424",
+        "receiver_name": "用户",
+        "is_group": false,
+        "channel_type": "web",
+        "instance_id": "web",
+        "notify_session_id": "session_be7189f9-5a1f-4a4b-b0cb-81b4eb602424"
+      },
+      "next_run_at": "2026-12-05T17:04:58.664903",
+      "last_run_at": "2026-12-05T16:59:58.664903"
+    },
+    "2e0d6252": {
+      "id": "2e0d6252",
+      "name": "remote stack keepalive",
+      "agent_id": "default",
+      "enabled": true,
+      "created_at": "2026-12-04T04:38:00.191611",
+      "updated_at": "2026-12-05T17:02:28.934254",
+      "schedule": {
+        "type": "interval",
+        "seconds": 300
+      },
+      "action": {
+        "type": "agent_task",
+        "task_description": "รันคำสั่ง bash ~/cow/remote/watch.sh เพื่อเช็กว่า supervisor (serve.sh) ของ remote stack ยังทำงานอยู่ ถ้าตายให้ปลุกกลับมาอัตโนมัติ ไม่ต้องรายงานผล",
+        "receiver": "session_be7189f9-5a1f-4a4b-b0cb-81b4eb602424",
+        "receiver_name": "用户",
+        "is_group": false,
+        "channel_type": "web",
+        "instance_id": "web",
+        "notify_session_id": "session_be7189f9-5a1f-4a4b-b0cb-81b4eb602424",
+        "origin_session_id": "session_be7189f9-5a1f-4a4b-b0cb-81b4eb602424",
+        "origin_agent_id": "default",
+        "permission_mode": "full-access",
+        "silent": true
+      },
+      "next_run_at": "2026-12-05T17:07:28.821977",
+      "last_run_at": "2026-12-05T17:02:28.821977"
+    },
+    "a0d07b4c": {
+      "id": "a0d07b4c",
+      "name": "ssh keepalive",
+      "agent_id": "default",
+      "enabled": true,
+      "created_at": "2026-12-05T13:53:29.023135",
+      "updated_at": "2026-12-05T16:59:58.754554",
+      "schedule": {
+        "type": "interval",
+        "seconds": 300
+      },
+      "action": {
+        "type": "agent_task",
+        "task_description": "รันคำสั่ง bash /home/agent/cow/remote/ssh/ssh-server.sh start เพื่อให้ Dropbear SSH + Cloudflare tunnel ยังออนไลน์ ถ้าเริ่มไม่ขึ้นให้รัน ssh-server.sh restart แล้วรายงานสั้นๆ เฉพาะเมื่อมีการเปลี่ยนแปลงสถานะ",
+        "receiver": "session_b84f15fd-f5fa-4b34-a674-e20b8129b9c5",
+        "receiver_name": "用户",
+        "is_group": false,
+        "channel_type": "web",
+        "instance_id": "web",
+        "notify_session_id": "session_b84f15fd-f5fa-4b34-a674-e20b8129b9c5",
+        "origin_session_id": "session_b84f15fd-f5fa-4b34-a674-e20b8129b9c5",
+        "origin_agent_id": "default",
+        "permission_mode": "full-access",
+        "silent": true
+      },
+      "next_run_at": "2026-12-05T17:04:58.664903",
+      "last_run_at": "2026-12-05T16:59:58.664903"
+    },
+    "18241c26": {
+      "id": "18241c26",
+      "name": "watch-llm (puter 8742 + agy 8743)",
+      "agent_id": "default",
+      "enabled": true,
+      "created_at": "2026-12-05T15:46:47.663653",
+      "updated_at": "2026-12-05T16:58:58.647784",
+      "schedule": {
+        "type": "interval",
+        "seconds": 300
+      },
+      "action": {
+        "type": "agent_task",
+        "task_description": "รันคำสั่ง `bash ~/cow/tools/watch-llm.sh` ใน bash เพื่อตรวจและรีสตาร์ท puter-api (:8742) และ agy-api (:8743) ถ้าตาย แล้วรายงานสั้นๆ ว่าทั้งคู่ขึ้นหรือไม่ (ถ้า healthy ทั้งคู่ให้ตอบแค่ \"ok\")",
+        "receiver": "session_b8215389-5c4f-40a9-a3b2-428b033ce2ad",
+        "receiver_name": "用户",
+        "is_group": false,
+        "channel_type": "web",
+        "instance_id": "web",
+        "notify_session_id": "session_b8215389-5c4f-40a9-a3b2-428b033ce2ad",
+        "origin_session_id": "session_b8215389-5c4f-40a9-a3b2-428b033ce2ad",
+        "origin_agent_id": "default",
+        "permission_mode": "full-access",
+        "silent": true
+      },
+      "next_run_at": "2026-12-05T17:03:58.560116",
+      "last_run_at": "2026-12-05T16:58:58.560116"
+    }
+  }
+}

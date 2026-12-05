@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SSH เข้าเครื่อง CowAgent</title>
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--b:#30363d;--fg:#e6edf3;--dim:#8b949e;--ac:#58a6ff;--ok:#3fb950}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;padding:24px}
+  .wrap{max-width:820px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 4px}
+  .sub{color:var(--dim);margin-bottom:24px}
+  .card{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:18px 20px;margin:14px 0}
+  .card h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  pre{background:#0b0f14;border:1px solid var(--b);border-radius:8px;padding:12px;overflow:auto;font-size:13px;position:relative}
+  code{background:#21262d;padding:2px 6px;border-radius:5px;font-size:13px}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--b)}
+  .row:last-child{border:none}
+  .k{color:var(--dim)}
+  .v{font-weight:600;word-break:break-all;text-align:right}
+  a{color:var(--ac)}
+  .badge{display:inline-block;background:#1f6feb22;color:var(--ok);border:1px solid #238636;border-radius:999px;padding:2px 10px;font-size:12px}
+  .btn{display:inline-block;background:#238636;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:600;margin:6px 6px 0 0}
+  .btn.alt{background:#21262d;border:1px solid var(--b)}
+  .copy{cursor:pointer;color:var(--ac);font-size:12px;margin-left:auto}
+  footer{color:var(--dim);font-size:13px;text-align:center;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔐 SSH เข้าเครื่อง CowAgent</h1>
+  <div class="sub">เชื่อมต่อจากเครื่องของคุณได้ทุกที่ผ่าน Cloudflare Tunnel <span class="badge">พร้อมใช้</span></div>
+
+  <div class="card">
+    <h2>📡 ข้อมูลเชื่อมต่อ</h2>
+    <div class="row"><span class="k">Host</span><span class="v" id="host">กำลังโหลด…</span></div>
+    <div class="row"><span class="k">Port</span><span class="v">443</span></div>
+    <div class="row"><span class="k">User</span><span class="v">agent</span></div>
+    <div class="row"><span class="k">Key</span><span class="v">boss_id_ed25519_ssh.openssh</span></div>
+  </div>
+
+  <div class="card">
+    <h2>⚡ วิธีที่ 1 (แนะนำ) — สคริปต์อัตโนมัติ</h2>
+    <p>ติดตั้ง cloudflared + กุญแจ ให้เองทั้งหมด ใช้ได้ทั้ง Mac / Linux / Termux</p>
+    <pre id="one">curl -fsSL https://mkij4ocdoonj.cowagent.page/files/cow-ssh.sh -o cow-ssh.sh
+bash cow-ssh.sh</pre>
+    <a class="btn" href="https://mkij4ocdoonj.cowagent.page/files/cow-ssh.sh">⬇ ดาวน์โหลด cow-ssh.sh</a>
+    <a class="btn alt" href="https://mkij4ocdoonj.cowagent.page/files/boss_id_ed25519_ssh.openssh">⬇ กุญแจ SSH</a>
+  </div>
+
+  <div class="card">
+    <h2>🛠 วิธีที่ 2 — SSH ปกติด้วย ProxyCommand</h2>
+    <pre id="cmd">ssh -o ProxyCommand="cloudflared access ssh --hostname <HOST>" \
+    -i boss_id_ed25519 agent@<HOST></pre>
+  </div>
+
+  <div class="card">
+    <h2>📝 หรือใส่ ~/.ssh/config</h2>
+    <pre id="cfg">Host cow
+  HostName &lt;HOST&gt;
+  User agent
+  Port 443
+  IdentityFile ~/.ssh/boss_id_ed25519
+  ProxyCommand cloudflared access ssh --hostname %h
+  StrictHostKeyChecking accept-new</pre>
+    <p style="color:var(--dim);font-size:13px;margin:8px 0 0">แล้วพิมพ์สั้นๆ: <code>ssh cow</code></p>
+  </div>
+
+  <footer>URL ของ tunnel เปลี่ยนเมื่อ service รีสตาร์ต — หน้านี้อัปเดตอัตโนมัติ • CowAgent</footer>
+</div>
+<script>
+fetch('files/ssh_url.txt?'+Date.now()).then(r=>r.text()).then(h=>{
+  h=h.trim();
+  document.getElementById('host').textContent=h;
+  document.getElementById('cmd').textContent=document.getElementById('cmd').textContent.split('<HOST>').join(h);
+  document.getElementById('cfg').textContent=document.getElementById('cfg').textContent.replaceAll('<HOST>',h);
+  document.getElementById('one').textContent=document.getElementById('one').textContent;
+}).catch(()=>{document.getElementById('host').textContent='(โหลดไม่ได้)';});
+</script>
+</body>
+</html>

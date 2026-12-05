@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# cowchat — โมเดลหลักของ cow (backend = Antigravity CLI `agy`, Gemini 4 Hydrogen)
+# ค่า default มาจาก ~/cow/config/providers.env (COW_MODEL_DEFAULT)
+# usage:
+#   cowchat "คำถาม"              # ถามเดียวจบ (default จาก providers.env)
+#   cowchat -c "คำถาม"           # คุยต่อ (agy --continue)
+#   cowchat -i "คำถาม"           # interactive
+#   COW_MODEL=gemini-4-hydrogen-xhigh cowchat "..."   # override รายครั้ง
+set -euo pipefail
+export PATH="$HOME/.local/bin:$PATH"
+ENVF="$HOME/cow/config/providers.env"
+[ -f "$ENVF" ] && { set -a; . "$ENVF"; set +a; }
+: "${COW_MODEL_DEFAULT:=gemini-4-hydrogen-low}"
+MODEL="${COW_MODEL:-$COW_MODEL_DEFAULT}"
+case "${1:-}" in
+  -c) shift; exec agy --model "$MODEL" --continue --prompt "$*" ;;
+  -i) shift; exec agy --model "$MODEL" -i "$*" ;;
+  *)  exec agy --model "$MODEL" --prompt "$*" ;;
+esac

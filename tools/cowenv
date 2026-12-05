@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# cowenv — โหลด provider credentials จากจุดเดียว (~/cow/config/providers.env)
+# ใช้: source ~/cow/tools/cowenv   หรือ   eval "$(~/cow/tools/cowenv)"
+set -a; source "$HOME/cow/config/providers.env"; set +a

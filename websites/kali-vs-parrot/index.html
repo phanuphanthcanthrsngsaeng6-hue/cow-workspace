@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kali vs Parrot — ติดตั้งจริงบน sandbox</title>
+<style>
+  :root { --bg:#0d1117; --card:#161b22; --line:#30363d; --ok:#3fb950; --kali:#268bff; --parrot:#2ecc71; --txt:#c9d1d9; --dim:#8b949e; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family: ui-sans-serif, -apple-system, "Segoe UI", "Noto Sans Thai", sans-serif; line-height:1.6; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  h1 .k { color: var(--kali); } h1 .p { color: var(--parrot); }
+  .sub { color: var(--dim); margin-bottom: 28px; font-size: 14px; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; }
+  .card.k { border-top: 3px solid var(--kali); }
+  .card.p { border-top: 3px solid var(--parrot); }
+  .card h2 { margin:0 0 4px; font-size:19px; }
+  .card .meta { color:var(--dim); font-size:13px; margin-bottom:14px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td { padding:7px 4px; border-bottom:1px solid var(--line); vertical-align:top; }
+  td:first-child { color:var(--dim); width:42%; }
+  .badge { display:inline-block; background:rgba(63,185,80,.15); color:var(--ok); border:1px solid rgba(63,185,80,.4); border-radius:20px; padding:1px 9px; font-size:12px; }
+  pre { background:#0b0f14; border:1px solid var(--line); border-radius:10px; padding:14px; overflow-x:auto; font-size:12.5px; line-height:1.5; color:#a5d6ff; }
+  .full { grid-column: 1 / -1; }
+  h3 { font-size:16px; margin: 22px 0 8px; }
+  .note { color:var(--dim); font-size:13px; }
+  code.inline { background:#0b0f14; border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:13px; color:#a5d6ff; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔥 <span class="k">Kali</span> vs <span class="p">Parrot</span> — ติดตั้งจริงบนเครื่องนี้</h1>
+  <div class="sub">ติดตั้งแบบ proot (root ปลอม, user-space) บน Debian 11 sandbox · ไม่มี sudo ไม่มี docker · ทดสอบวันที่ 2026-12-05</div>
+
+  <div class="grid">
+    <div class="card k">
+      <h2>🐉 Kali Linux</h2>
+      <div class="meta">Kali GNU/Linux Rolling · build 20261204 <span class="badge">RUNNING</span></div>
+      <table>
+        <tr><td>Image source</td><td>images.linuxcontainers.org</td></tr>
+        <tr><td>Size on disk</td><td>497 MB (183 packages)</td></tr>
+        <tr><td>Startup (proot)</td><td>33 ms</td></tr>
+        <tr><td>APT repo</td><td>kali.download/kali kali-rolling ✓</td></tr>
+        <tr><td>nmap</td><td>7.991+dfsg-1kali1 ✓</td></tr>
+        <tr><td>metasploit</td><td>6.5.9-0kali1 (available)</td></tr>
+        <tr><td>เข้าใช้งาน</td><td><code class="inline">~/.proot/stepkali</code></td></tr>
+      </table>
+    </div>
+
+    <div class="card p">
+      <h2>🦜 Parrot Security</h2>
+      <div class="meta">Parrot Security 7.5 (echo) <span class="badge">RUNNING</span></div>
+      <table>
+        <tr><td>Image source</td><td>Docker Hub parrotsec/core:7.5</td></tr>
+        <tr><td>Size on disk</td><td>644 MB (213 packages)</td></tr>
+        <tr><td>Startup (proot)</td><td>32 ms</td></tr>
+        <tr><td>APT repo</td><td>deb.parrot.sh/parrot echo ✓</td></tr>
+        <tr><td>nmap</td><td>7.95+dfsg-3 ✓</td></tr>
+        <tr><td>metasploit</td><td>6.5.8-0parrot1 (available)</td></tr>
+        <tr><td>เข้าใช้งาน</td><td><code class="inline">~/.proot/step-parrot</code></td></tr>
+      </table>
+    </div>
+
+    <div class="card full">
+      <h3>ผลทดสอบจริง (nmap -sT scanme.nmap.org)</h3>
+      <pre>Starting Nmap 7.991 ( https://nmap.org ) at 2026-12-05 09:32 +0000
+Nmap scan report for scanme.nmap.org (45.33.32.156)
+Host is up (0.24s latency).
+Not shown: 97 closed tcp ports (conn-refused)
+PORT   STATE    SERVICE
+22/tcp open     ssh
+25/tcp filtered smtp
+80/tcp open     http
+Nmap done: 1 IP address (1 host up) scanned in 2.23 seconds</pre>
+      <div class="note">ทั้ง Kali และ Parrot สแกนได้ผลเหมือนกัน · raw socket (-sS) ใช้ไม่ได้เพราะ container ไม่มี CAP_NET_RAW → ใช้ connect scan (-sT) แทน</div>
+    </div>
+  </div>
+
+  <h3>⚠️ ข้อจำกัดที่เจอจริง</h3>
+  <p class="note">
+    • <b>raw socket / SYN scan</b> ใช้ไม่ได้ (Operation not permitted) — เพราะแซนด์บ็อกซ์ไม่มี CAP_NET_RAW<br>
+    • <b>metasploit</b> ติดตั้งได้ แต่ exploits ที่ต้อง raw socket/packet injection จะทำงานจำกัด<br>
+    • <b>ไม่มี systemd</b> ใน proot → service (เช่น postgresql ของ msf) ต้อง start มือ<br>
+    • <b>Burp GUI / Wireshark GUI</b> ต้องมี X11 — เครื่องนี้มี Xvfb :99 อยู่แล้ว ใช้ต่อได้<br>
+    • proot ใช้ ptrace → ช้ากว่ารันตรงประมาณ 10–20% บนงานหนัก
+  </p>
+
+  <h3>คำสั่งใช้งาน</h3>
+  <pre>~/.proot/stepkali                    # shell root ปลอมใน Kali
+~/.proot/stepkali -c "nmap -sT 10.0.0.1"
+~/.proot/step-parrot                 # shell root ปลอมใน Parrot 7.5
+~/.proot/step-parrot -c "sqlmap --version"</pre>
+
+  <div class="note" style="margin-top:26px">สรุป: ทั้งคู่ติดตั้งและใช้งานได้จริงบนเครื่องนี้ · Kali = ecosystem/เครื่องมือครบกว่า · Parrot = เบากว่าเรื่องต้นทุนระบบ แต่ image ที่ได้จาก Docker ใหญ่กว่าเล็กน้อย</div>
+</div>
+</body>
+</html>

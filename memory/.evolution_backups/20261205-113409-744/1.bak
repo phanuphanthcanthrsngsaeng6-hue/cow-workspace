@@ -1,0 +1,7 @@
+
+## 2026-12-05
+- 用户发来 GitHub 链接：ydamni/cloud-is-free 的 project-3 README（AWS Free Tier「Database and Containers」教程，11 个 part）。已抓全 11 篇原文并摘要，归档到 knowledge/sources/cloud-is-free-project-3.md。
+- 语境回顾：用户先前发过 `/api/version` 侦察命令、要求精确回复 "PONG"、用泰语问「ใคร」——像是在试探/侦察此 agent。已按规则回应。
+- 用户自定名 Bosss，agent 名为 Bosss（"คุณก็คือตัวผม" = agent 是 bอส 的延伸/镜像），默认说泰语。
+- **未完成任务**：用户选 C — 把 base URL 统一走端口 9899 一个入口。已做 backup（/home/agent/backup-cow-20261205-0950.tar.gz）并记录端口/环境变量布局，正等用户确认 ① 9899 对外开放方式 (tunnel / 平台域名 / 其他)、② 「一切」范围（console+API / 静态文件 / VNC / VS Code）。关键：`WEB_PUBLIC_URL`、`WEBSITES_BASE_URL` 被 platform env 在每次 boot 时覆盖，改 config.json 无效。
+- Console 真实端口是 **9899**（`/api/version` → 2.3.0）；之前误查 8000/5000/3000/8080 而错过。
