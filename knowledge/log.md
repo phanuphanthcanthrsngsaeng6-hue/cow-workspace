@@ -16,3 +16,5 @@
 ## [2026-12-05] synthesize | SSH key หลุดผ่าน public dir → rotate + audit ช่องทางเปิด
 
 ## [2026-12-05] synthesize | ใส่รหัส VNC (แทน -nopw) + ทดสอบ handshake
+
+## [2026-12-05] synthesize | push workspace ขึ้น GitHub (cow-workspace, private)

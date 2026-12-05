@@ -57,6 +57,12 @@
 - 3 ทอด: (1) boss terminal → (2) cloudflared→code-server (แก้ CA ด้วย SSL_CERT_FILE) → (3) GitHub Actions runner (~40-90 วิ/run, 2000 นาที/เดือน)
 - egress: serveo.net:22 / localhost.run:22 / a.pinggy.io:443 OPEN; bore.pub, loophole blocked
 
+## Backup ขึ้น GitHub
+- repo **private**: `phanuphanthcanthrsngsaeng6-hue/cow-workspace` ← workspace ทั้งชุด (329 ไฟล์ ~3MB), push ด้วย `git push origin main`
+- credential helper: `store --file=~/.cow_secrets/git-credentials` (chmod 600) — remote URL ไม่มี token
+- `.gitignore` กัน: token/pass/rfbauth/_ed25519/*.pem/.env/providers.env/users.json/node_modules/tmp/logs/*.db/guests/memory/long-term/remote/secrets
+- ⚠️ `websites/` ถูก push ด้วย (เป็นหน้าเว็บ public อยู่แล้ว) — **ห้ามวางความลับใต้ websites/**
+
 ## Migration (ย้ายฐานใหม่)
 - `~/cow/remote/migrate-cow.sh export|import` — ย้ายสแตกทั้งชุดไปฐานใหม่ที่มี root. export → `~/cow-migrate.tar.gz` (ข้อมูล ~3.7MB) + `~/cow-migrate-secrets.tar.gz` (token/server.js, chmod 600). import → กู้ workspace+config, ติดตั้ง docker/node22, สร้าง systemd unit `puter-api`.
 - หมายเหตุ: แซนด์บ็อกซ์นี้ไม่มี `rsync` → สคริปต์ใช้ `tar`. แผนเต็มใน knowledge/analysis/cowagent-migration-plan.md

@@ -49,3 +49,23 @@ bash ~/cow/remote/ssh/gh-shell.sh -w "sleep 30; echo done"
 ## เกี่ยวข้อง
 - [SSH ผ่าน Cloudflare Tunnel](ssh-tunnel-dropbear.md) — ทอด 2
 - [CowAgent migration plan](../analysis/cowagent-migration-plan.md)
+
+## Repo สำรอง workspace: `cow-workspace` (private)
+
+- URL: https://github.com/phanuphanthcanthrsngsaeng6-hue/cow-workspace
+- 329+ ไฟล์ ~3 MB — AGENT/USER/RULE/MEMORY, knowledge/, skills/, tools/, remote/, websites/, README.md
+- push: `git push origin main` (credential helper = `store --file=~/.cow_secrets/git-credentials`)
+
+### .gitignore ที่จำเป็น (กันความลับหลุด)
+```
+*.token  *.pass  *.rfbauth  *_ed25519  *_ed25519_openssh  id_rsa*  id_ed25519*
+*.pem  .env  providers.env  secret.key  users.json  config.json
+node_modules/  tmp/  logs/  *.log  *.pid  *.db  guests/  memory/long-term/  remote/secrets/
+```
+- ⚠️ `remote/secrets/` ต้องใส่เอง (pattern `*.env` ไม่จับ `mega.env` ถ้าไม่ได้ระบุ)
+- ตรวจซ้ำก่อน push: `git diff --cached --name-only | grep -iE "token|pass|secret|_ed25519|\.pem$|users\.json|mega"`
+- ตรวจหลัง push: GitHub trees API + grep ชื่อไฟล์ (ทำแล้ว → ไม่พบ ✓)
+
+### กับดัก
+- `git remote` ที่ฝัง token (`https://x-access-token:...@`) จะโผล่ใน `git remote -v` → ใช้ credential helper แทน แล้ว `set-url` กลับเป็น URL เปล่า
+- repo ที่สร้างใหม่ผ่าน API มี `size: 0` ทันที — ตรวจไฟล์จริงด้วย `git/trees/main?recursive=1`
